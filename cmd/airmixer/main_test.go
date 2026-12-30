@@ -34,3 +34,17 @@ func TestServerBadConfig(t *testing.T) {
 		t.Errorf("Execute = %v", err)
 	}
 }
+
+func TestServerHelpListsDataDir(t *testing.T) {
+	cmd := newRootCmd()
+	var out bytes.Buffer
+	cmd.SetOut(&out)
+	cmd.SetErr(&bytes.Buffer{})
+	cmd.SetArgs([]string{"server", "--help"})
+	if err := cmd.Execute(); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(out.String(), "--data-dir") {
+		t.Errorf("server --help does not list --data-dir:\n%s", out.String())
+	}
+}

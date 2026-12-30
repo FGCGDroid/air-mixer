@@ -46,6 +46,57 @@ func TestFileAndEnvironment(t *testing.T) {
 	}
 }
 
+func TestDataDirPrecedence(t *testing.T) {
+	file := filepath.Join(t.TempDir(), "airmixer.yaml")
+	if err := os.WriteFile(file, []byte("server:\n  data_dir: /var/lib/from-file\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	t.Run("config file over default", func(t *testing.T) {
+		t.Chdir(t.TempDir())
+		cfg, err := Load(file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if cfg.Server.DataDir != "/var/lib/from-file" {
+			t.Errorf("data_dir = %q", cfg.Server.DataDir)
+		}
+		if cfg.Database.Path != "/var/lib/from-file/airmixer.db" {
+			t.Errorf("database path = %q", cfg.Database.Path)
+		}
+	})
+
+	t.Run("environment over config file", func(t *testing.T) {
+		t.Chdir(t.TempDir())
+		t.Setenv("AIRMIXER_SERVER_DATA_DIR", "/var/lib/from-env")
+		cfg, err := Load(file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if cfg.Server.DataDir != "/var/lib/from-env" {
+			t.Errorf("data_dir = %q", cfg.Server.DataDir)
+		}
+		if cfg.Database.Path != "/var/lib/from-env/airmixer.db" {
+			t.Errorf("database path = %q", cfg.Database.Path)
+		}
+	})
+
+	t.Run("flag over environment and config file", func(t *testing.T) {
+		t.Chdir(t.TempDir())
+		t.Setenv("AIRMIXER_SERVER_DATA_DIR", "/var/lib/from-env")
+		cfg, err := LoadWithOptions(file, Options{DataDir: "/var/lib/from-flag"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if cfg.Server.DataDir != "/var/lib/from-flag" {
+			t.Errorf("data_dir = %q", cfg.Server.DataDir)
+		}
+		if cfg.Database.Path != "/var/lib/from-flag/airmixer.db" {
+			t.Errorf("database path = %q", cfg.Database.Path)
+		}
+	})
+}
+
 func TestMissingExplicitFile(t *testing.T) {
 	if _, err := Load(filepath.Join(t.TempDir(), "nope.yaml")); err == nil {
 		t.Error("expected error for a missing explicit config file")

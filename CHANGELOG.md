@@ -47,6 +47,11 @@ generated from its pull requests.
   steady 20 ms queue, and untouched while card and source agree. Turn
   it off with `server.follow_devices: false`.
 
+- `airmixer server --data-dir` sets where the database and other state
+  live, overriding `server.data_dir` and `AIRMIXER_SERVER_DATA_DIR`. The
+  flag takes precedence over the environment, which takes precedence
+  over the config file and the defaults.
+
 ### Changed
 
 - The AirPlay receiver now holds audio for 100 ms in a jitter buffer.

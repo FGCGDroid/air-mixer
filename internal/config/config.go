@@ -1,5 +1,6 @@
 // Package config loads Air-Mixer's settings from defaults, an optional YAML
-// file and AIRMIXER_* environment variables, in increasing precedence.
+// file, AIRMIXER_* environment variables and command-line overrides, in
+// increasing precedence.
 package config
 
 import (
@@ -126,10 +127,25 @@ func (c *Config) Addr() string {
 	return fmt.Sprintf("%s:%d", c.Server.Host, c.Server.WebPort)
 }
 
-// Load reads the configuration. If file is empty, config.yaml is looked up
+// Options are command-line overrides. Each non-empty field takes precedence
+// over the environment and the configuration file.
+type Options struct {
+	// DataDir overrides server.data_dir.
+	DataDir string
+}
+
+// Load reads the configuration without command-line overrides. If file is
+// empty, config.yaml is looked up in the working directory, $HOME/.airmixer
+// and /etc/airmixer, and a missing file is not an error.
+func Load(file string) (*Config, error) {
+	return LoadWithOptions(file, Options{})
+}
+
+// LoadWithOptions reads the configuration as Load does, with the
+// command-line overrides in opts. If file is empty, config.yaml is looked up
 // in the working directory, $HOME/.airmixer and /etc/airmixer, and a missing
 // file is not an error.
-func Load(file string) (*Config, error) {
+func LoadWithOptions(file string, opts Options) (*Config, error) {
 	v := viper.New()
 	setDefaults(v)
 
@@ -156,6 +172,9 @@ func Load(file string) (*Config, error) {
 	var cfg Config
 	if err := v.Unmarshal(&cfg); err != nil {
 		return nil, fmt.Errorf("parse config: %w", err)
+	}
+	if opts.DataDir != "" {
+		cfg.Server.DataDir = opts.DataDir
 	}
 	if cfg.Database.Path == "" {
 		cfg.Database.Path = filepath.Join(cfg.Server.DataDir, "airmixer.db")

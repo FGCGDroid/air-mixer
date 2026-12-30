@@ -31,6 +31,7 @@ func main() {
 
 func newRootCmd() *cobra.Command {
 	var configFile string
+	var dataDir string
 	root := &cobra.Command{
 		Use:           "airmixer",
 		Short:         "Route and mix audio between speakers from different ecosystems",
@@ -45,7 +46,7 @@ func newRootCmd() *cobra.Command {
 		Short:   "Run the Air-Mixer server",
 		Args:    cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
-			cfg, err := config.Load(configFile)
+			cfg, err := config.LoadWithOptions(configFile, config.Options{DataDir: dataDir})
 			if err != nil {
 				return err
 			}
@@ -55,6 +56,7 @@ func newRootCmd() *cobra.Command {
 			return app.Run(ctx, app.Options{Config: cfg, Logger: log, Version: Version})
 		},
 	}
+	server.Flags().StringVar(&dataDir, "data-dir", "", "data directory (overrides server.data_dir)")
 
 	version := &cobra.Command{
 		Use:   "version",

@@ -215,8 +215,11 @@ service. Headless servers that only bridge AirPlay devices do not need one.
 Air-Mixer reads `config.yaml` from the working directory, `~/.airmixer/` or
 `/etc/airmixer/`, or the file given with `--config`. Every setting can also
 be set through an environment variable such as `AIRMIXER_SERVER_WEB_PORT`.
-See [config.yaml.example](config.yaml.example) for all settings and their
-defaults.
+Command-line flags take precedence over environment variables, which take
+precedence over the configuration file and the built-in defaults. For
+example, `airmixer server --data-dir /var/lib/airmixer` uses that directory
+instead of `server.data_dir`. See [config.yaml.example](config.yaml.example)
+for all settings and their defaults.
 
 Servers, clients and routes are stored in SQLite under `data_dir` and are
 managed through the UI or the API. They can also be declared in the
@@ -229,6 +232,7 @@ how the Helm chart configures each room.
 airmixer server     Run the server (aliases: start, serve)
 airmixer version    Print version information
   -c, --config      Path to a config file
+  --data-dir        Data directory (overrides server.data_dir)
 ```
 
 ## Current limitations
